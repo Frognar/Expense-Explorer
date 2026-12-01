@@ -2,6 +2,7 @@ using System.Text;
 using ExpenseExplorer.Api.Auth;
 using ExpenseExplorer.Api.Http;
 using ExpenseExplorer.Api.Receipts.Import;
+using ExpenseExplorer.Api.Receipts.Import.Allegro;
 using ExpenseExplorer.Api.Receipts.Import.Photo;
 using ExpenseExplorer.Application.Dictionaries;
 using ExpenseExplorer.Application.Receipts;
@@ -15,6 +16,7 @@ internal static class ReceiptEndpoints
 {
     private const long MaxImportFileBytes = 1024 * 1024;
     private const long MaxPhotoBytes = 20 * 1024 * 1024;
+    private const long MaxEmailBytes = 7 * 1024 * 1024;
 
     public static RouteGroupBuilder MapReceipts(this RouteGroupBuilder api)
     {
@@ -30,6 +32,9 @@ internal static class ReceiptEndpoints
             .RequireAuthorization(Policies.CanEdit)
             .DisableAntiforgery(); // Requests carry a bearer token, which a forged cross-site form cannot add.
         receipts.MapPost("/import/photo", ImportPhotoAsync)
+            .RequireAuthorization(Policies.CanEdit)
+            .DisableAntiforgery();
+        receipts.MapPost("/import/allegro", ImportAllegroAsync)
             .RequireAuthorization(Policies.CanEdit)
             .DisableAntiforgery();
         receipts.MapPost("/{receiptId:guid}/duplicate", DuplicateAsync).RequireAuthorization(Policies.CanEdit);
@@ -114,6 +119,29 @@ internal static class ReceiptEndpoints
         string json = await reader.ReadToEndAsync(cancellationToken);
 
         return await BiedronkaReceiptParser.Parse(json, clock.Today(), clock.LocalTimeZone)
+            .ToHttpAsync(command => ReceiptUseCases.ImportAsync(receipts, history, command, cancellationToken), Created);
+    }
+
+    /// <summary>
+    /// Takes the Allegro purchase e-mail as a multipart form file named "file": the raw message
+    /// (an .eml file or Gmail's "Show original"); attachments make it large, so the limit is 7 MB.
+    /// </summary>
+    private static async Task<IResult> ImportAllegroAsync(
+        IFormFile file,
+        IReceiptRepository receipts,
+        INameHistory history,
+        TimeProvider clock,
+        CancellationToken cancellationToken)
+    {
+        if (file.Length > MaxEmailBytes)
+        {
+            return ErrorResults.From([new Error("Import.EmailTooLarge", "The e-mail is larger than 7 MB.", Target: "file")]);
+        }
+
+        using StreamReader reader = new(file.OpenReadStream(), Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        string email = await reader.ReadToEndAsync(cancellationToken);
+
+        return await AllegroOrderParser.Parse(email, clock.Today(), clock.LocalTimeZone)
             .ToHttpAsync(command => ReceiptUseCases.ImportAsync(receipts, history, command, cancellationToken), Created);
     }
 

@@ -10,7 +10,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Update="Import\*.json" CopyToOutputDirectory="PreserveNewest" />
+        <None Update="Import\*.json;Import\*.eml" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>

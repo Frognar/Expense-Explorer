@@ -68,6 +68,16 @@ public sealed class ExpenseApi(HttpClient http)
         return await ReadAsync<ReceiptResponse>(response);
     }
 
+    public async Task<ApiResult<ReceiptResponse>> ImportAllegroAsync(Stream email, string fileName)
+    {
+        using MultipartFormDataContent form = new();
+        using StreamContent content = new(email);
+        content.Headers.ContentType = new MediaTypeHeaderValue("message/rfc822");
+        form.Add(content, "file", fileName);
+        using HttpResponseMessage response = await http.PostAsync(new Uri($"{Receipts}/import/allegro", UriKind.Relative), form);
+        return await ReadAsync<ReceiptResponse>(response);
+    }
+
     public async Task<ApiResult<PhotoImportResponse>> ImportPhotoAsync(Stream photo, string fileName, string contentType)
     {
         using MultipartFormDataContent form = new();
