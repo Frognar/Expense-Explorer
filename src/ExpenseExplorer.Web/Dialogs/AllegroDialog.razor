@@ -1,0 +1,80 @@
+@inject ExpenseApi Api
+@inject Language Language
+
+@* Imports an Allegro purchase e-mail: pasted from Gmail's "Show original", or saved as an .eml file. *@
+<MudDialog>
+    <DialogContent>
+        <EditForm Model="this" OnSubmit="ImportPastedAsync" id="allegro-form">
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.body2">@Language.Text.AllegroHelp</MudText>
+                <MudTextField T="string" @bind-Value="_email" Label="@Language.Text.AllegroEmail" Variant="Variant.Outlined"
+                              Lines="8" MaxLines="8" MaxLength="(int)MaxFileBytes" Immediate="true" Disabled="_busy"/>
+                <MudFileUpload T="IBrowserFile" Accept=".eml,message/rfc822,.txt,.html,text/plain,text/html" FilesChanged="ImportFileAsync" Disabled="_busy">
+                    <CustomContent Context="upload">
+                        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.UploadFile" Size="Size.Small"
+                                   OnClick="@upload.OpenFilePickerAsync" Disabled="_busy">
+                            @Language.Text.AllegroFile
+                        </MudButton>
+                    </CustomContent>
+                </MudFileUpload>
+                @if (_busy)
+                {
+                    <MudProgressLinear Indeterminate="true" Color="Color.Primary"/>
+                }
+                <ProblemAlert Problem="_problem"/>
+            </MudStack>
+        </EditForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@Language.Text.Cancel</MudButton>
+        <MudButton ButtonType="ButtonType.Submit" form="allegro-form" Color="Color.Primary" Variant="Variant.Filled"
+                   Disabled="@(_busy || string.IsNullOrWhiteSpace(_email))">@Language.Text.Import</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    // The API refuses e-mails over 7 MB; reading a bit more lets it say so instead of the browser failing.
+    private const long MaxFileBytes = 8 * 1024 * 1024;
+
+    private string? _email;
+    private ApiProblem? _problem;
+    private bool _busy;
+
+    [CascadingParameter]
+    private IMudDialogInstance Dialog { get; set; } = null!;
+
+    private async Task ImportPastedAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_email))
+        {
+            return;
+        }
+
+        await using MemoryStream content = new(System.Text.Encoding.UTF8.GetBytes(_email));
+        await ImportAsync(content, "allegro.eml");
+    }
+
+    private async Task ImportFileAsync(IBrowserFile? file)
+    {
+        if (file is null)
+        {
+            return;
+        }
+
+        _busy = true;
+        await using Stream content = file.OpenReadStream(MaxFileBytes);
+        await ImportAsync(content, file.Name);
+    }
+
+    private async Task ImportAsync(Stream content, string fileName)
+    {
+        _busy = true;
+        ApiResult<ReceiptResponse> result = await Api.ImportAllegroAsync(content, fileName);
+        _busy = false;
+        _problem = result.Problem;
+        if (result.IsSuccess)
+        {
+            Dialog.Close(DialogResult.Ok(result.Value));
+        }
+    }
+}

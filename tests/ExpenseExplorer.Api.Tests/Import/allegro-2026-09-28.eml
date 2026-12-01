@@ -1,0 +1,175 @@
+Delivered-To: jan.kowalski@example.com
+Return-Path: <powiadomienia@allegro.pl>
+From: =?utf-8?q?Allegro?= <powiadomienia@allegro.pl>
+Date: Mon, 28 Sep 2026 20:08:20 +0200 (CEST)
+Reply-To: <noreply@allegro.pl>
+To: jan.kowalski@example.com
+Message-ID: <00000000.0000.0000000000000@allegro.pl>
+Subject: =?UTF-8?Q?Kupi=C5=82e=C5=9B_i_zap=C5=82aci=C5=82e=C5=9B:_S=C5=82onec?=
+ =?UTF-8?Q?znik_=C5=81uskany_1kg_+_6_innych_produkt=C3=B3w?=
+MIME-Version: 1.0
+Content-Type: multipart/mixed;
+ boundary="----=_Part_1_1.1796152100485"
+
+------=_Part_1_1.1796152100485
+Content-Type: text/html;charset=UTF-8
+Content-Transfer-Encoding: quoted-printable
+
+<!DOCTYPE html>
+<html lang=3D"pl">
+<head>
+<meta http-equiv=3D"Content-Type" content=3D"text/html; charset=3DUTF-8">
+<script type=3D"application/ld+json">
+[
+  {
+    "@context": "http://schema.org",
+    "@type": "Order",
+    "seller": {
+      "@type": "Organization",
+      "name": "POL-ENSA Sp. Z o.o."
+    },
+    "customer": {
+      "@type": "Person",
+      "name": "Jan Kowalski"
+    },
+    "orderNumber": "00000000-0000-0000-0000-000000000001",
+    "price": "158.81",
+    "priceCurrency": "PLN",
+    "acceptedOffer": [
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Product",
+          "name": "S=C5=82onecznik =C5=81uskany 1kg Naturalny Wysoka Jako=
+=C5=9B=C4=87 =C5=9Awie=C5=BCy Promienie S=C5=82o=C5=84ca",
+          "url": "https://allegro.pl/oferta/slonecznik-luskany-1kg-naturaln=
+y-wysoka-jakosc-swiezy-promienie-slonca-8998231756"
+        },
+        "price": "8.99",
+        "priceCurrency": "PLN",
+        "eligibleQuantity": {
+          "@type": "QuantitativeValue",
+          "value": "3"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Product",
+          "name": "=C5=9Aliwki Suszone 1kg Bez Pestek =C5=9Aliwka Suszona W=
+ysoka Jako=C5=9B=C4=87",
+          "url": "https://allegro.pl/oferta/sliwki-suszone-1kg-bez-pestek-s=
+liwka-suszona-wysoka-jakosc-8479035727"
+        },
+        "price": "24.99",
+        "priceCurrency": "PLN",
+        "eligibleQuantity": {
+          "@type": "QuantitativeValue",
+          "value": "1"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Product",
+          "name": "DAKTYLE 1kg Daktyle Suszone Bez Pestek Wysoka Jako=C5=9B=
+=C4=87 BEZ KONSERWANT=C3=93W",
+          "url": "https://allegro.pl/oferta/daktyle-1kg-daktyle-suszone-bez=
+-pestek-wysoka-jakosc-bez-konserwantow-9216813590"
+        },
+        "price": "15.59",
+        "priceCurrency": "PLN",
+        "eligibleQuantity": {
+          "@type": "QuantitativeValue",
+          "value": "1"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Product",
+          "name": "Pasta z Orzech=C3=B3w Ziemnych 1kg Peanut Butter Smooth =
+Orzechy Ziemne 100%",
+          "url": "https://allegro.pl/oferta/pasta-z-orzechow-ziemnych-1kg-p=
+eanut-butter-smooth-orzechy-ziemne-100-12178560892"
+        },
+        "price": "24.19",
+        "priceCurrency": "PLN",
+        "eligibleQuantity": {
+          "@type": "QuantitativeValue",
+          "value": "1"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Product",
+          "name": "Polskie Pestki Dyni =C5=81uskane 1kg Naturalne =C5=9Awie=
+=C5=BCe Wysoka Jako=C5=9B=C4=87",
+          "url": "https://allegro.pl/oferta/polskie-pestki-dyni-luskane-1kg=
+-naturalne-swieze-wysoka-jakosc-14829267914"
+        },
+        "price": "29.39",
+        "priceCurrency": "PLN",
+        "eligibleQuantity": {
+          "@type": "QuantitativeValue",
+          "value": "1"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Product",
+          "name": "Sezam Bia=C5=82y 1kg =C5=81uskany Naturalny Ziarno Wysok=
+a Jako=C5=9B=C4=87",
+          "url": "https://allegro.pl/oferta/sezam-bialy-1kg-luskany-natural=
+ny-ziarno-wysoka-jakosc-10064355134"
+        },
+        "price": "17.39",
+        "priceCurrency": "PLN",
+        "eligibleQuantity": {
+          "@type": "QuantitativeValue",
+          "value": "1"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Product",
+          "name": "TAHINI Pasta Sezamowa 100% Bez Dodatk=C3=B3w i Konserwan=
+t=C3=B3w 500 g",
+          "url": "https://allegro.pl/oferta/tahini-pasta-sezamowa-100-bez-d=
+odatkow-i-konserwantow-500-g-12178567459"
+        },
+        "price": "20.29",
+        "priceCurrency": "PLN",
+        "eligibleQuantity": {
+          "@type": "QuantitativeValue",
+          "value": "1"
+        }
+      }
+    ],
+    "orderStatus": "http://schema.org/OrderProcessing",
+    "orderDate": "28.9.2026, 20:07"
+  }
+]
+</script>
+</head>
+<body>
+<p>Cze=C5=9B=C4=87 Jan, kupi=C5=82e=C5=9B 7 produkt=C3=B3w, a sprzedaj=C4=
+=85cy SklepPromienie otrzyma=C5=82 Twoj=C4=85 wp=C5=82at=C4=99.</p>
+<table data-cy=3D"offers.table"><tr><td>S=C5=82onecznik =C5=81uskany 1kg Na=
+turalny Wysoka Jako=C5=9B=C4=87 =C5=9Awie=C5=BCy Promienie S=C5=82o=C5=84ca=
+</td><td>26,97 z=C5=82</td></tr></table>
+<p>RAZEM 158,81 z=C5=82</p>
+</body>
+</html>
+
+------=_Part_1_1.1796152100485
+Content-Type: application/pdf; name="Warunki reklamacji.pdf"
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Warunki reklamacji.pdf"
+
+JVBERi0xLjQKJcOkw7zDtsOfCg==
+
+------=_Part_1_1.1796152100485--

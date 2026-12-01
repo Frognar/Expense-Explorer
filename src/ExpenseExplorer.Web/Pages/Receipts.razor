@@ -22,6 +22,8 @@
                 </MudButton>
             </CustomContent>
         </MudFileUpload>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Email" Size="Size.Small"
+                   OnClick="ImportAllegroAsync" Disabled="_importing">@Language.Text.ImportAllegro</MudButton>
         <MudFileUpload T="IBrowserFile" Accept=".json,application/json" FilesChanged="ImportAsync" Disabled="_importing">
             <CustomContent>
                 <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.UploadFile" Size="Size.Small"
@@ -155,6 +157,16 @@ else
         IDialogReference dialog = await Dialogs.ShowAsync<ReceiptDialog>(Language.Text.NewReceipt);
         if (await dialog.Result is { Canceled: false, Data: ReceiptResponse receipt })
         {
+            Navigation.NavigateTo(Routes.Receipt(receipt.Id));
+        }
+    }
+
+    private async Task ImportAllegroAsync()
+    {
+        IDialogReference dialog = await Dialogs.ShowAsync<AllegroDialog>(Language.Text.ImportAllegro);
+        if (await dialog.Result is { Canceled: false, Data: ReceiptResponse receipt })
+        {
+            Snackbar.Add(Language.Text.Imported, Severity.Success);
             Navigation.NavigateTo(Routes.Receipt(receipt.Id));
         }
     }

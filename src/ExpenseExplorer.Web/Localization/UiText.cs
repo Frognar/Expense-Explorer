@@ -54,6 +54,11 @@ public sealed class UiText
     public required string ImportBiedronka { get; init; }
     public required string Imported { get; init; }
     public required string ImportPhoto { get; init; }
+    public required string ImportAllegro { get; init; }
+    public required string AllegroHelp { get; init; }
+    public required string AllegroEmail { get; init; }
+    public required string AllegroFile { get; init; }
+    public required string Import { get; init; }
     public required string ReadingPhoto { get; init; }
     public required string PhotoTotalMatches { get; init; }
     public required Func<string, string, string> PhotoTotalDiffers { get; init; }
@@ -196,6 +201,11 @@ public sealed class UiText
         ImportBiedronka = "Import z Biedronki",
         Imported = "Paragon zaimportowany.",
         ImportPhoto = "Ze zdjęcia",
+        ImportAllegro = "Z maila Allegro",
+        AllegroHelp = "Wklej treść maila „Kupiłeś i zapłaciłeś” w postaci źródłowej (w Gmailu: ⋮ › Pokaż oryginał › Kopiuj do schowka) albo wybierz zapisany plik .eml. Paragon dostanie pozycje, ilości i ceny z zamówienia, a koszt dostawy jako osobną pozycję.",
+        AllegroEmail = "Źródło maila",
+        AllegroFile = "Wybierz plik .eml",
+        Import = "Importuj",
         ReadingPhoto = "Odczytuję paragon ze zdjęcia…",
         PhotoTotalMatches = "Paragon zaimportowany, suma zgadza się z paragonem.",
         PhotoTotalDiffers = (lines, printed) => $"Suma pozycji {lines} różni się od sumy na paragonie {printed}. Sprawdź pozycje.",
@@ -356,6 +366,8 @@ public sealed class UiText
             ["Import.NotAnImage"] = "To nie jest zdjęcie.",
             ["Import.PhotoTooLarge"] = "Zdjęcie jest większe niż 20 MB.",
             ["Import.OcrUnavailable"] = "Odczytywanie zdjęć jest teraz niedostępne.",
+            ["Import.NotAllegroOrder"] = "W tym mailu nie ma zamówienia z Allegro. Wklej źródło maila (Pokaż oryginał), a nie sam tekst.",
+            ["Import.EmailTooLarge"] = "Mail jest większy niż 7 MB.",
             ["Dictionary.NameNotFound"] = "Ta nazwa nie jest już nigdzie używana.",
             ["Dictionary.SameName"] = "Nowa nazwa jest taka sama jak stara.",
             ["Dictionary.UnknownKind"] = "Nie ma takiego słownika.",
@@ -427,6 +439,11 @@ public sealed class UiText
         ImportBiedronka = "Import from Biedronka",
         Imported = "Receipt imported.",
         ImportPhoto = "From photo",
+        ImportAllegro = "From Allegro e-mail",
+        AllegroHelp = "Paste the source of the “Kupiłeś i zapłaciłeś” e-mail (in Gmail: ⋮ › Show original › Copy to clipboard) or pick a saved .eml file. The receipt gets the products, quantities and prices of the order, and delivery as a separate line.",
+        AllegroEmail = "E-mail source",
+        AllegroFile = "Choose an .eml file",
+        Import = "Import",
         ReadingPhoto = "Reading the receipt photo…",
         PhotoTotalMatches = "Receipt imported; the total matches the paper.",
         PhotoTotalDiffers = (lines, printed) => $"The items add up to {lines}, but the receipt says {printed}. Check the items.",
@@ -587,6 +604,8 @@ public sealed class UiText
             ["Import.NotAnImage"] = "This is not a photo.",
             ["Import.PhotoTooLarge"] = "The photo is larger than 20 MB.",
             ["Import.OcrUnavailable"] = "Reading photos is not available right now.",
+            ["Import.NotAllegroOrder"] = "This e-mail has no Allegro order. Paste the e-mail source (Show original), not just its text.",
+            ["Import.EmailTooLarge"] = "The e-mail is larger than 7 MB.",
             ["Dictionary.NameNotFound"] = "This name is no longer used anywhere.",
             ["Dictionary.SameName"] = "The new name is the same as the old one.",
             ["Dictionary.UnknownKind"] = "There is no such dictionary.",
