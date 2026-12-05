@@ -13,7 +13,7 @@
     "exclude": [
       "src/ExpenseExplorer.Infrastructure/Persistence/Migrations",
       "src/ExpenseExplorer.Web/wwwroot",
-      "res/imgs",
+      "res",
       "*/Properties",
       ".aspire"
     ]
