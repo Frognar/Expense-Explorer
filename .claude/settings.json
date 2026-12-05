@@ -1,0 +1,85 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/factory/hook.py\" post",
+            "timeout": 30,
+            "type": "command"
+          }
+        ],
+        "matcher": "AskUserQuestion"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/factory/hook.py\" pre",
+            "timeout": 30,
+            "type": "command"
+          }
+        ],
+        "matcher": "Edit|Write|NotebookEdit|Bash|Agent|Read|Grep|Glob|AskUserQuestion|SendMessage"
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/factory/hook.py\" subagent-start",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/factory/hook.py\" subagent-stop",
+            "timeout": 30,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(.claude/factory/bin/fx *)",
+      "Bash(.claude/factory/bin/fx)",
+      "Bash(git status *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git diff)",
+      "Bash(git log *)",
+      "Bash(git log)",
+      "Bash(git show *)",
+      "Bash(git branch --show-current)",
+      "Bash(git rev-parse *)",
+      "Bash(git ls-files *)",
+      "Bash(git ls-files)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git merge *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh run view *)",
+      "Bash(gh run list *)",
+      "Bash(dotnet restore ExpenseExplorer.slnx && dotnet tool restore)",
+      "Bash(dotnet restore ExpenseExplorer.slnx && dotnet tool restore *)",
+      "Bash(dotnet test --solution ExpenseExplorer.slnx)",
+      "Bash(dotnet test --solution ExpenseExplorer.slnx *)",
+      "Bash(dotnet format ExpenseExplorer.slnx --verify-no-changes)",
+      "Bash(dotnet format ExpenseExplorer.slnx --verify-no-changes *)",
+      "Bash(dotnet build ExpenseExplorer.slnx --no-restore)",
+      "Bash(dotnet build ExpenseExplorer.slnx --no-restore *)"
+    ]
+  },
+  "worktree": {
+    "baseRef": "head"
+  }
+}

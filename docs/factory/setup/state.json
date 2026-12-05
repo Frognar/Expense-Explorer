@@ -1,0 +1,28 @@
+{
+  "base_branch": "main",
+  "base_sha": "e4270090dac37ab99a5aa1dbe4ca2665a490245c",
+  "branch": "factory/setup",
+  "created": "2026-12-05T09:18:07Z",
+  "gates": {},
+  "goldfish": {
+    "round": 0,
+    "set": null,
+    "tasks": {}
+  },
+  "kind": "docs",
+  "log": [
+    {
+      "at": "2026-12-05T09:18:07Z",
+      "event": "run-start",
+      "kind": "docs"
+    }
+  ],
+  "pending_gate": null,
+  "phase": "audit",
+  "slug": "setup",
+  "tasks": {},
+  "title": "",
+  "verdicts": {},
+  "verification": null,
+  "version": 1
+}
