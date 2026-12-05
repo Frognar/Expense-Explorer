@@ -51,7 +51,10 @@ Depends on [../Common](../Common/README.md). The application use cases in
 database rows. `Money.MaxDecimalPlaces` is reused by [../Budget](../Budget/README.md).
 
 ## Decisions, invariants, pitfalls
-- Invalid values cannot be constructed: constructors are private and the factories return `Result<T>`.
+- Invalid values cannot be constructed: the value objects and `Receipt` have private constructors and are
+  created through factories that return `Result<T>`. `Purchase` has a public constructor, but it accepts
+  only already valid parts and rejects `null` ones, so every combination is valid. `ReceiptItem` has an
+  `internal` constructor and is created only by its `Receipt`.
 - A line's amount is for the whole quantity, as printed on the receipt or invoice; the discount is taken
   from that amount and can never exceed it.
 - `UnitPrice` is rounded and for display only; it may not multiply back to `Amount` exactly.

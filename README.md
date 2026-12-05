@@ -33,7 +33,8 @@ Not in the README tree: `res/` (the logo), `.aspire/` (`settings.json` pointing 
 
 ## Public API
 
-- **Web app and HTTP API**: the API serves the frontend at `/` and the HTTP API under `/api/v1`, on port 8080
+- **Web app and HTTP API**: the API serves the frontend (Blazor WebAssembly with MudBlazor, mobile first;
+  [src/ExpenseExplorer.Web/](src/ExpenseExplorer.Web/README.md)) at `/` and the HTTP API under `/api/v1`, on port 8080
   in Docker Compose. Routes, roles and policies: [src/ExpenseExplorer.Api/](src/ExpenseExplorer.Api/README.md).
 - **Accounts command line**: `dotnet ExpenseExplorer.Api.dll users …` (see [Accounts](#accounts)).
 - **Local run** with PostgreSQL and the OCR service: `dotnet run --project src/aspire/AppHost`

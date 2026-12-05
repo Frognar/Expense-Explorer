@@ -19,8 +19,8 @@ the API, not here.
 
 ## Dependencies and flows
 No dependencies. Produced by [../../ExpenseExplorer.Api/Auth](../../ExpenseExplorer.Api/Auth/README.md) and
-read by the frontend's `AuthSession` and `ExpenseApi` in
-[../../ExpenseExplorer.Web](../../ExpenseExplorer.Web/README.md).
+read by the frontend's `AuthSession` in
+[../../ExpenseExplorer.Web/Auth](../../ExpenseExplorer.Web/Auth/README.md).
 
 ## Decisions, invariants, pitfalls
 - The refresh token is never in a body: it travels in an HttpOnly cookie that scripts cannot read.

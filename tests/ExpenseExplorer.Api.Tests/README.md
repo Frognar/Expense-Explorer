@@ -30,7 +30,8 @@ domain model alone belong in [ExpenseExplorer.Domain.Tests](../ExpenseExplorer.D
 - `ExportApiTests.cs` — CSV export of a receipt.
 - `BudgetApiTests.cs` — budget template, periods, funds, planned expenses, history, editor-only access;
   also defines the `ResponseChain.Then<T>()` helper.
-- `ImportApiTests.cs` — Biedronka e-receipt import: discounts, voucher split, bottle deposit, file errors.
+- `ImportApiTests.cs` — Biedronka e-receipt import: discounts, voucher split, bottle deposit (paid and
+  returned), local purchase date, file errors, refusal for a reader.
 - `AllegroImportApiTests.cs` — Allegro e-mail import: quantities, delivery line, coupon as discount, several
   sellers, date fallback, refusal of e-mails without an order.
 - `PhotoImportApiTests.cs` — photo import and the OCR text parser (Dino receipt, tilted photos, wrapped
@@ -38,8 +39,8 @@ domain model alone belong in [ExpenseExplorer.Domain.Tests](../ExpenseExplorer.D
 - `ImportHintsTests.cs` — unit tests of `ImportHints.Apply` (renamed names and known categories).
 - `LegacyDatabaseTests.cs` — the first start on a database created by the previous version copies its data
   and keeps the old tables.
-- `LogApiTests.cs` — the admin-only log panel: reading, filtering and paging log files, log level of
-  frontend file requests, day from the file name.
+- `LogApiTests.cs` — the admin-only log panel: reading, filtering and paging log files, reading back lines
+  written by the configured log formatter, log level of frontend file requests, day from the file name.
 - `PipelineTests.cs` — health endpoint, ProblemDetails for unknown API routes and malformed JSON.
 - [Import/](Import/README.md) — sample documents for the import tests.
 

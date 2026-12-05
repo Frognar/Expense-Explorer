@@ -27,8 +27,9 @@ Callers validate input by calling the factories, combine the results with `Resul
 the resulting valid objects.
 
 ## Decisions, invariants, pitfalls
-- Invalid states cannot be constructed: value objects and the aggregate have private constructors, and
-  every factory validates its input.
+- Invalid states cannot be constructed: value objects and the `Receipt` aggregate have private
+  constructors and every factory validates its input; the few public or `internal` constructors accept
+  only already valid parts (see [Receipts/](Receipts/README.md)).
 - Errors carry a stable `Code` for clients and an `ErrorType` that the API maps to an HTTP status.
 - The domain never reads the clock: dates that depend on "today" take it as an argument.
 - Amounts have no currency (see [Receipts/](Receipts/README.md)).

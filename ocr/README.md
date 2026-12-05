@@ -53,7 +53,8 @@ curl --data-binary @receipt.jpg http://localhost:8000/ocr
 - **Used by:** the API only, through `HttpReceiptOcr`
   ([`ReceiptOcr.cs`](../src/ExpenseExplorer.Api/Receipts/Import/Photo/ReceiptOcr.cs)). The API reads the
   service address from the `Ocr:Url` setting (`Ocr__Url` in the environment) and posts to `<Url>ocr`,
-  with a timeout of `Ocr:Timeout`, 2 minutes by default.
+  with a timeout of `Ocr:Timeout`, 2 minutes by default (the code says a large photo takes a while on a
+  Raspberry Pi).
   - `docker-compose.yaml` builds the `ocr` service from this folder, sets `Ocr__Url=http://ocr:8000/` for
     the API and publishes no port for the service. Only the API talks to it.
   - The Aspire AppHost ([`src/aspire/AppHost/Program.cs`](../src/aspire/AppHost/Program.cs)) builds the
