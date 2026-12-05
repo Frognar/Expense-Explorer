@@ -3,7 +3,12 @@
   "base_sha": "e4270090dac37ab99a5aa1dbe4ca2665a490245c",
   "branch": "factory/setup",
   "created": "2026-12-05T09:18:07Z",
-  "gates": {},
+  "gates": {
+    "docs-report": {
+      "at": "2026-12-05T09:58:00Z",
+      "hash": "0531ed1a07682d9f01dc2814b815c3afe28331226164316cf65e61ee400a627a"
+    }
+  },
   "goldfish": {
     "round": 0,
     "set": null,
@@ -15,10 +20,15 @@
       "at": "2026-12-05T09:18:07Z",
       "event": "run-start",
       "kind": "docs"
+    },
+    {
+      "at": "2026-12-05T09:58:00Z",
+      "event": "gate-approved",
+      "gate": "docs-report"
     }
   ],
   "pending_gate": null,
-  "phase": "audit",
+  "phase": "apply",
   "slug": "setup",
   "tasks": {},
   "title": "",
