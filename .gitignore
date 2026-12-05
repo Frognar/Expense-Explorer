@@ -3,3 +3,6 @@
 **/[Bb]in/*
 **/logs/
 **/keys/
+.claude/factory/run/
+.claude/worktrees/
+.claude/**/__pycache__/

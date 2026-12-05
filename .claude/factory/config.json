@@ -1,0 +1,24 @@
+{
+  "ci": {
+    "required": true
+  },
+  "commands": {
+    "build": "dotnet build ExpenseExplorer.slnx --no-restore",
+    "lint": "dotnet format ExpenseExplorer.slnx --verify-no-changes",
+    "setup": "dotnet restore ExpenseExplorer.slnx && dotnet tool restore",
+    "test": "dotnet test --solution ExpenseExplorer.slnx"
+  },
+  "default_branch": "main",
+  "docs": {
+    "exclude": [
+      "src/ExpenseExplorer.Infrastructure/Persistence/Migrations",
+      "src/ExpenseExplorer.Web/wwwroot",
+      "res",
+      "*/Properties",
+      ".aspire"
+    ]
+  },
+  "max_parallel": 1,
+  "merge_method": "squash",
+  "version": 1
+}

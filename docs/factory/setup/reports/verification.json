@@ -1,0 +1,30 @@
+{
+  "amended_tasks": [],
+  "at": "2026-12-05T10:20:26Z",
+  "checks": [
+    {
+      "cmd": "dotnet restore ExpenseExplorer.slnx && dotnet tool restore",
+      "name": "setup",
+      "rc": 0
+    },
+    {
+      "cmd": "dotnet format ExpenseExplorer.slnx --verify-no-changes",
+      "name": "lint",
+      "rc": 0
+    },
+    {
+      "cmd": "dotnet build ExpenseExplorer.slnx --no-restore",
+      "name": "build",
+      "rc": 0
+    },
+    {
+      "cmd": "dotnet test --solution ExpenseExplorer.slnx",
+      "name": "test",
+      "rc": 0
+    }
+  ],
+  "failed_output": {},
+  "ok": true,
+  "problems": [],
+  "sha": "4ebbce5632cb91d414c76fb84b817328ebd09c6f"
+}

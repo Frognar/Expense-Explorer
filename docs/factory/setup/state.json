@@ -1,0 +1,48 @@
+{
+  "base_branch": "main",
+  "base_sha": "e4270090dac37ab99a5aa1dbe4ca2665a490245c",
+  "branch": "factory/setup",
+  "created": "2026-12-05T09:18:07Z",
+  "gates": {
+    "docs-report": {
+      "at": "2026-12-05T09:58:00Z",
+      "hash": "0531ed1a07682d9f01dc2814b815c3afe28331226164316cf65e61ee400a627a"
+    }
+  },
+  "goldfish": {
+    "round": 0,
+    "set": null,
+    "tasks": {}
+  },
+  "kind": "docs",
+  "log": [
+    {
+      "at": "2026-12-05T09:18:07Z",
+      "event": "run-start",
+      "kind": "docs"
+    },
+    {
+      "at": "2026-12-05T09:58:00Z",
+      "event": "gate-approved",
+      "gate": "docs-report"
+    }
+  ],
+  "pending_gate": null,
+  "phase": "pr",
+  "slug": "setup",
+  "tasks": {},
+  "title": "",
+  "verdicts": {
+    "docs": {
+      "attempts": 1,
+      "out": "/home/frognar/dev/Expense-Explorer/.claude/factory/run/setup/docs/verify-ef63b7b2/verdict.md",
+      "sha": "41dc5c5897cc516c9b11975242bc697fb5175429",
+      "verdict": "PASS"
+    }
+  },
+  "verification": {
+    "ok": true,
+    "sha": "4ebbce5632cb91d414c76fb84b817328ebd09c6f"
+  },
+  "version": 1
+}
