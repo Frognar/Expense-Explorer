@@ -28,7 +28,7 @@
     }
   ],
   "pending_gate": null,
-  "phase": "accept",
+  "phase": "pr",
   "slug": "setup",
   "tasks": {},
   "title": "",
@@ -40,6 +40,9 @@
       "verdict": "PASS"
     }
   },
-  "verification": null,
+  "verification": {
+    "ok": true,
+    "sha": "4ebbce5632cb91d414c76fb84b817328ebd09c6f"
+  },
   "version": 1
 }
