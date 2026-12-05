@@ -10,7 +10,7 @@ trim_trailing_whitespace = true
 
 # New line preferences
 end_of_line = lf
-insert_final_newline = false
+insert_final_newline = true
 
 csharp_style_namespace_declarations = file_scoped
 
