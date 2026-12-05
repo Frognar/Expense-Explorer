@@ -32,7 +32,14 @@
   "slug": "setup",
   "tasks": {},
   "title": "",
-  "verdicts": {},
+  "verdicts": {
+    "docs": {
+      "attempts": 1,
+      "out": "/home/frognar/dev/Expense-Explorer/.claude/factory/run/setup/docs/verify-3f1084b9/verdict.md",
+      "sha": "8dcdf8f5c8d23c0b6a4ffe19858641f29cbb7912",
+      "verdict": "FAIL"
+    }
+  },
   "verification": null,
   "version": 1
 }
