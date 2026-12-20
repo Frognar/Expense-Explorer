@@ -28,7 +28,7 @@
             <CustomContent>
                 <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.UploadFile" Size="Size.Small"
                            OnClick="@context.OpenFilePickerAsync">
-                    @Language.Text.ImportBiedronka
+                    @Language.Text.ImportJson
                 </MudButton>
             </CustomContent>
         </MudFileUpload>
@@ -107,9 +107,11 @@ else
 }
 
 @code {
-    private const int MaxPhotoWidth = 3000;
-    private const int MaxPhotoHeight = 4000;
-    private const long MaxPhotoBytes = 8 * 1024 * 1024;
+    // Claude reads a photo at most this long on its longer side; a larger one would only be scaled down there.
+    private const int MaxPhotoWidth = 2576;
+    private const int MaxPhotoHeight = 2576;
+    // The API accepts photos up to 5 MB.
+    private const long MaxPhotoBytes = 5 * 1024 * 1024;
 
     private ReceiptListRequest _filter = new();
     private ReceiptListRequest _draft = new();
@@ -181,7 +183,7 @@ else
         _importing = true;
         // The API refuses files over 1 MB; reading a bit more lets it say so instead of the browser failing.
         await using Stream content = file.OpenReadStream(maxAllowedSize: 2 * 1024 * 1024);
-        ApiResult<ReceiptResponse> result = await Api.ImportBiedronkaAsync(content, file.Name);
+        ApiResult<ReceiptResponse> result = await Api.ImportJsonAsync(content, file.Name);
         _importing = false;
         if (result.IsSuccess)
         {
@@ -202,8 +204,8 @@ else
         }
 
         _importing = _readingPhoto = true;
-        // The browser re-encodes the photo at a size the OCR still reads well, which keeps the upload
-        // small and leaves the photo upright even when the phone stored it sideways.
+        // The browser re-encodes the photo at the size Claude reads, which keeps the upload small and
+        // leaves the photo upright even when the phone stored it sideways.
         IBrowserFile upload = await photo.RequestImageFileAsync("image/jpeg", MaxPhotoWidth, MaxPhotoHeight);
         await using Stream content = upload.OpenReadStream(MaxPhotoBytes);
         ApiResult<PhotoImportResponse> result = await Api.ImportPhotoAsync(content, photo.Name, upload.ContentType);
@@ -218,7 +220,7 @@ else
         Navigation.NavigateTo(Routes.Receipt(result.Value.Receipt.Id));
     }
 
-    /// <summary>OCR makes mistakes, so anything that does not add up stays on screen until dismissed.</summary>
+    /// <summary>Reading a photo can go wrong, so anything that does not add up stays on screen until dismissed.</summary>
     private void ShowWhatToCheck(PhotoImportResponse imported)
     {
         List<string> warnings = [];

@@ -58,13 +58,13 @@ public sealed class ExpenseApi(HttpClient http)
             new ReadOnlyMemory<byte>(await response.Content.ReadAsByteArrayAsync())));
     }
 
-    public async Task<ApiResult<ReceiptResponse>> ImportBiedronkaAsync(Stream file, string fileName)
+    public async Task<ApiResult<ReceiptResponse>> ImportJsonAsync(Stream file, string fileName)
     {
         using MultipartFormDataContent form = new();
         using StreamContent content = new(file);
         content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
         form.Add(content, "file", fileName);
-        using HttpResponseMessage response = await http.PostAsync(new Uri($"{Receipts}/import/biedronka", UriKind.Relative), form);
+        using HttpResponseMessage response = await http.PostAsync(new Uri($"{Receipts}/import/json", UriKind.Relative), form);
         return await ReadAsync<ReceiptResponse>(response);
     }
 

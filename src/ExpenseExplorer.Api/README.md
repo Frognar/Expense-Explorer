@@ -13,7 +13,7 @@ responses. (The import parsers are an exception, recorded as debt; see [Receipts
 - `Program.cs` — builds the app, migrates the database, runs the `users` command line or the HTTP pipeline.
 - `Routing.cs` — `MapApi` (route groups and their policies) and `MapFrontendFallback`.
 - `LoggingSetup.cs` — Serilog from configuration, and the level of each request log entry.
-- `appsettings.json` — Serilog sinks (console, daily CLEF files kept 14 days), `Logs`, `Auth`, `Ocr` sections.
+- `appsettings.json` — Serilog sinks (console, daily CLEF files kept 14 days), `Logs`, `Auth`, `Claude` sections.
 - `appsettings.Development.json` — Serilog minimum level `Debug`.
 - [Auth/](Auth/README.md) — sign-in endpoints, JWT, refresh cookie, signing key, policies, rate limit, `users` CLI.
 - [Budget/](Budget/README.md) — budget endpoints (editors only).
@@ -48,7 +48,7 @@ Errors are ProblemDetails with `errorCodes` (field → codes); status from the e
 (see [Http/](Http/README.md)).
 
 Configuration: `ConnectionStrings:expense-explorer` (required), `Auth:*` ([Auth/](Auth/README.md)),
-`Ocr:Url`, `Ocr:Timeout` ([Receipts/Import/Photo/](Receipts/Import/Photo/README.md)), `Logs:Directory`
+`Claude:ApiKey` (or `ANTHROPIC_API_KEY`), `Claude:Model`, `Claude:Timeout` ([Receipts/Import/Photo/](Receipts/Import/Photo/README.md)), `Logs:Directory`
 ([Logs/](Logs/README.md)), `Serilog`.
 
 Command line: `dotnet ExpenseExplorer.Api.dll users …` ([Auth/](Auth/README.md)).
@@ -56,7 +56,7 @@ Command line: `dotnet ExpenseExplorer.Api.dll users …` ([Auth/](Auth/README.md
 ## Dependencies and flows
 References [../ExpenseExplorer.Infrastructure](../ExpenseExplorer.Infrastructure/README.md) (and through it
 Application, Domain, Contracts) and [../ExpenseExplorer.Web](../ExpenseExplorer.Web/README.md), whose
-WebAssembly files it serves. Calls the OCR service when `Ocr:Url` is set. Started by
+WebAssembly files it serves. Calls the Claude API (Anthropic SDK) to read receipt photos when a key is set. Started by
 [../aspire/AppHost](../aspire/AppHost/README.md) locally and by Docker Compose in deployment; tested by
 `tests/ExpenseExplorer.Api.Tests`.
 
@@ -77,4 +77,4 @@ Application with ports implemented in Infrastructure → response or ProblemDeta
 - `BadHttpRequestException` keeps its own status code instead of becoming 500.
 - Budget is for editors only, logs for admins only (see [Budget/](Budget/README.md)).
 - "Today" for date rules is the server's local date (`TimeProvider.System`).
-- The photo size limit (20 MB) must stay equal to the OCR service's limit.
+- The photo size limit (5 MB) is the Claude API's limit for one image.

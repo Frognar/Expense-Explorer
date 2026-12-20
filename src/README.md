@@ -5,7 +5,7 @@
 ## Purpose
 All production code of Expense Explorer: a household receipt and budget tracker with an ASP.NET Core API, a
 Blazor WebAssembly frontend and PostgreSQL storage, plus the Aspire host for running it locally. Tests are in
-`tests/`, the OCR service in `ocr/`.
+`tests/`.
 
 ## Contents
 - [ExpenseExplorer.Domain/](ExpenseExplorer.Domain/README.md) — receipts, budget rules, user values, `Result`/`Error`; no dependencies.
@@ -36,7 +36,7 @@ AppHost ──► Api ──► Infrastructure ──► Application ──► D
   Api on Infrastructure and Web; Web only on Contracts.
 - A request goes: frontend (`ExpenseApi`) → Api endpoint (parse into a domain-typed command) → Application
   use case or query port → Infrastructure (EF Core, PostgreSQL) → back as a Contracts response or ProblemDetails.
-- Photo imports additionally go from the API to the OCR service (`Ocr:Url`).
+- Photo imports additionally go from the API to the Claude API (`Claude:ApiKey` or `ANTHROPIC_API_KEY`).
 
 ## Decisions, invariants, pitfalls
 - Invalid domain states cannot be constructed; errors travel as `Result`/`Error` with stable codes that the

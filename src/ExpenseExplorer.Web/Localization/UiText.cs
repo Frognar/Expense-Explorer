@@ -51,7 +51,7 @@ public sealed class UiText
     public required string DescriptionContains { get; init; }
     public required string NewReceipt { get; init; }
     public required string EditReceipt { get; init; }
-    public required string ImportBiedronka { get; init; }
+    public required string ImportJson { get; init; }
     public required string Imported { get; init; }
     public required string ImportPhoto { get; init; }
     public required string ImportAllegro { get; init; }
@@ -198,7 +198,7 @@ public sealed class UiText
         DescriptionContains = "Opis zawiera",
         NewReceipt = "Nowy paragon",
         EditReceipt = "Edytuj paragon",
-        ImportBiedronka = "Import z Biedronki",
+        ImportJson = "Import z JSON",
         Imported = "Paragon zaimportowany.",
         ImportPhoto = "Ze zdjęcia",
         ImportAllegro = "Z maila Allegro",
@@ -364,8 +364,10 @@ public sealed class UiText
             ["Import.VoucherTooLarge"] = "Bon jest większy niż wartość paragonu.",
             ["Import.NothingRead"] = "Nie udało się odczytać żadnej pozycji ze zdjęcia.",
             ["Import.NotAnImage"] = "To nie jest zdjęcie.",
-            ["Import.PhotoTooLarge"] = "Zdjęcie jest większe niż 20 MB.",
-            ["Import.OcrUnavailable"] = "Odczytywanie zdjęć jest teraz niedostępne.",
+            ["Import.PhotoTooLarge"] = "Zdjęcie jest większe niż 5 MB.",
+            ["Import.PhotoReaderUnavailable"] = "Odczytywanie zdjęć jest teraz niedostępne.",
+            ["Import.PhotoNotRead"] = "Nie udało się odczytać paragonu ze zdjęcia.",
+            ["Import.MissingStore"] = "W pliku brakuje nazwy sklepu (pole \"store\").",
             ["Import.NotAllegroOrder"] = "W tym mailu nie ma zamówienia z Allegro. Wklej źródło maila (Pokaż oryginał), a nie sam tekst.",
             ["Import.EmailTooLarge"] = "Mail jest większy niż 7 MB.",
             ["Dictionary.NameNotFound"] = "Ta nazwa nie jest już nigdzie używana.",
@@ -436,7 +438,7 @@ public sealed class UiText
         DescriptionContains = "Description contains",
         NewReceipt = "New receipt",
         EditReceipt = "Edit receipt",
-        ImportBiedronka = "Import from Biedronka",
+        ImportJson = "Import from JSON",
         Imported = "Receipt imported.",
         ImportPhoto = "From photo",
         ImportAllegro = "From Allegro e-mail",
@@ -602,8 +604,10 @@ public sealed class UiText
             ["Import.VoucherTooLarge"] = "The voucher is larger than the receipt.",
             ["Import.NothingRead"] = "No receipt lines could be read from the photo.",
             ["Import.NotAnImage"] = "This is not a photo.",
-            ["Import.PhotoTooLarge"] = "The photo is larger than 20 MB.",
-            ["Import.OcrUnavailable"] = "Reading photos is not available right now.",
+            ["Import.PhotoTooLarge"] = "The photo is larger than 5 MB.",
+            ["Import.PhotoReaderUnavailable"] = "Reading photos is not available right now.",
+            ["Import.PhotoNotRead"] = "The receipt could not be read from the photo.",
+            ["Import.MissingStore"] = "The file does not name the store (the \"store\" field).",
             ["Import.NotAllegroOrder"] = "This e-mail has no Allegro order. Paste the e-mail source (Show original), not just its text.",
             ["Import.EmailTooLarge"] = "The e-mail is larger than 7 MB.",
             ["Dictionary.NameNotFound"] = "This name is no longer used anywhere.",

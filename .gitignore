@@ -6,3 +6,6 @@
 .claude/factory/run/
 .claude/worktrees/
 .claude/**/__pycache__/
+
+# Secrets for Docker Compose (the Claude API key).
+.env

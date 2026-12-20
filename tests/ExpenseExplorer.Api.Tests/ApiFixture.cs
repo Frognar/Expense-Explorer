@@ -117,7 +117,7 @@ public sealed class ApiFactory(string connectionString, int signInAttemptsPerMin
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(new FixedClock(ApiFixture.Today));
-            services.AddSingleton<IReceiptOcr, UploadedOcrResponse>();
+            services.AddSingleton<IReceiptPhotoReader, UploadedPhotoReading>();
         });
     }
 

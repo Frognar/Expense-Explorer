@@ -5,7 +5,7 @@
 ## Purpose
 All automated tests of the .NET solution. Two test projects: integration tests of the HTTP API over a
 real PostgreSQL, and unit tests of the domain model. Production code lives in `src/`; the Blazor
-frontend (`ExpenseExplorer.Web`) and the OCR service (`ocr/`) have no tests here.
+frontend (`ExpenseExplorer.Web`) has no tests here.
 
 ## Contents
 - `Directory.Build.props` — shared settings of the test projects: imports the root
@@ -28,7 +28,7 @@ dotnet test --solution ExpenseExplorer.slnx
 
 ## Dependencies and flows
 - `ExpenseExplorer.Api.Tests` references `src/ExpenseExplorer.Api` and uses `Microsoft.AspNetCore.Mvc.Testing`
-  and `Testcontainers.PostgreSql` (`postgres:16`); it replaces the clock and the OCR client with test doubles.
+  and `Testcontainers.PostgreSql` (`postgres:16`); it replaces the clock and the Claude photo reader with test doubles.
   Details in [ExpenseExplorer.Api.Tests](ExpenseExplorer.Api.Tests/README.md).
 - `ExpenseExplorer.Domain.Tests` references only `src/ExpenseExplorer.Domain`.
 - Package versions come from the root `Directory.Packages.props`; analyzer and build settings from the root

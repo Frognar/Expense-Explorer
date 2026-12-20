@@ -6,14 +6,11 @@ IResourceBuilder<PostgresDatabaseResource> db = builder
     .WithDataVolume()
     .AddDatabase("expense-explorer");
 
-IResourceBuilder<ContainerResource> ocr = builder
-    .AddDockerfile("ocr", "../../../ocr")
-    .WithHttpEndpoint(targetPort: 8000);
-
 builder.AddProject<Projects.ExpenseExplorer_Api>("expense-explorer-api")
     .WithReference(db)
     .WaitFor(db)
-    .WithEnvironment("Ocr__Url", ocr.GetEndpoint("http"))
+    // Reading receipt photos needs a Claude API key: set ANTHROPIC_API_KEY before starting the AppHost.
+    .WithEnvironment("ANTHROPIC_API_KEY", Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY") ?? "")
     .WithExternalHttpEndpoints();
 
 await builder.Build().RunAsync();

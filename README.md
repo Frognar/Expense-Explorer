@@ -4,27 +4,26 @@
 
 Expense Explorer is a simple expense tracking application designed to run on a home server, allowing users to
 manage their receipts and track expenses conveniently. It is a household receipt and budget tracker: an
-ASP.NET Core Web API (.NET 10) with a Blazor WebAssembly frontend, PostgreSQL storage and a separate Python
-service that reads the text of receipt photos.
+ASP.NET Core Web API (.NET 10) with a Blazor WebAssembly frontend and PostgreSQL storage; receipt photos are
+read by Claude through the Claude API.
 
 This root level holds the solution, the shared build settings and the deployment files. Production code is in
-`src/`, tests in `tests/`, the OCR service in `ocr/`.
+`src/`, tests in `tests/`.
 
 ## Contents
 
 - `.dockerignore` — files kept out of the Docker build context (build output, IDE files, `README.md`, `LICENSE` and others).
 - `.editorconfig` — C# formatting (4 spaces, LF, final newline, file-scoped namespaces) and the analyzer rules switched off, globally, for `tests/**.cs` and for `src/ExpenseExplorer.Web/**.cs`; migrations are marked as generated code.
-- `.gitignore` — ignores IDE folders, `bin`/`obj`, `logs/`, `keys/` and the factory's run and worktree folders.
+- `.gitignore` — ignores IDE folders, `bin`/`obj`, `logs/`, `keys/`, `.env` (the Claude API key for Docker Compose) and the factory's run and worktree folders.
 - `.ignore` — keeps `docs/factory/` out of search tools.
 - `Directory.Build.props` — build settings of every .NET project: `net10.0`, nullable, implicit usings, analyzers at `latest` in mode `All`, warnings (also code-style) as errors, XML documentation file, `SonarAnalyzer.CSharp`.
-- `Directory.Packages.props` — central package versions (ASP.NET Core and EF Core 10, Npgsql, Serilog, Scalar, MudBlazor, Aspire, test packages, SonarAnalyzer).
+- `Directory.Packages.props` — central package versions (ASP.NET Core and EF Core 10, Npgsql, Serilog, Scalar, the Anthropic SDK, MudBlazor, Aspire, test packages, SonarAnalyzer); transitive pinning is on, so a listed version also fixes a package that only comes in transitively.
 - `Dockerfile` — builds and publishes `ExpenseExplorer.Api` (which includes the frontend) on the .NET 10 SDK and runs it on the ASP.NET 10 runtime on port 8080.
-- `docker-compose.yaml` — the deployment: services `db` (`postgres:16`), `api` and `ocr`, volumes for database data, logs and the token signing key.
+- `docker-compose.yaml` — the deployment: services `db` (`postgres:16`) and `api`, volumes for database data, logs and the token signing key.
 - `dotnet-tools.json` — local tool `dotnet-ef` 10.0.14.
 - `ExpenseExplorer.slnx` — the solution: the `src` projects, the AppHost, the two test projects and the solution items.
 - `global.json` — .NET SDK 10.0.100 (roll forward to the latest feature band) and `Microsoft.Testing.Platform` as the test runner.
 - `LICENSE` — MIT licence.
-- [ocr/](ocr/README.md) — Python HTTP service (RapidOCR with PaddleOCR models) that reads the text of receipt photos for the API.
 - [src/](src/README.md) — all production code: Domain, Contracts, Application, Infrastructure, Api, Web and the Aspire app host.
 - [tests/](tests/README.md) — integration tests of the API over PostgreSQL and unit tests of the domain.
 
@@ -37,12 +36,11 @@ Not in the README tree: `res/` (the logo), `.aspire/` (`settings.json` pointing 
   [src/ExpenseExplorer.Web/](src/ExpenseExplorer.Web/README.md)) at `/` and the HTTP API under `/api/v1`, on port 8080
   in Docker Compose. Routes, roles and policies: [src/ExpenseExplorer.Api/](src/ExpenseExplorer.Api/README.md).
 - **Accounts command line**: `dotnet ExpenseExplorer.Api.dll users …` (see [Accounts](#accounts)).
-- **Local run** with PostgreSQL and the OCR service: `dotnet run --project src/aspire/AppHost`
+- **Local run** with PostgreSQL: `dotnet run --project src/aspire/AppHost` (set `ANTHROPIC_API_KEY` first to import photos)
   ([src/aspire/](src/aspire/README.md)).
 - **Tests**: `dotnet test --solution ExpenseExplorer.slnx` (the API tests need Docker; [tests/](tests/README.md)).
-- **OCR service**: `GET /health`, `POST /ocr` on port 8000, reachable only by the API ([ocr/](ocr/README.md)).
-- **Configuration** read by the API: `ConnectionStrings:expense-explorer` (required), `Auth:*`, `Ocr:Url`,
-  `Ocr:Timeout`, `Logs:Directory`, `Serilog`.
+- **Configuration** read by the API: `ConnectionStrings:expense-explorer` (required), `Auth:*`, `Claude:ApiKey`
+  (or `ANTHROPIC_API_KEY`), `Claude:Model`, `Claude:Timeout`, `Logs:Directory`, `Serilog`.
 
 ## Dependencies and flows
 
@@ -56,11 +54,13 @@ AppHost ──► Api ──► Infrastructure ──► Application ──► D
 
 - A request goes: frontend → Api endpoint (parsed into a domain-typed command) → Application use case or query
   port → Infrastructure (EF Core, PostgreSQL) → back as a Contracts response or ProblemDetails with `errorCodes`.
-- A photo import goes: frontend → API (rejects files over 20 MB) → OCR service `POST /ocr` → the API rebuilds the
-  printed lines and parses the receipt ([ocr/](ocr/README.md)).
+- Every import goes through one JSON format (the Biedronka e-receipt, which may also name its store and the
+  lines' categories): a JSON file is read as it is; an Allegro e-mail and a photo are first written in that format.
+  A photo goes: frontend (scales it down) → API (rejects files over 5 MB) → Claude API, with the app's categories →
+  JSON → the same parser ([src/ExpenseExplorer.Api/Receipts/Import/](src/ExpenseExplorer.Api/Receipts/Import/README.md)).
 - Deployment (`docker-compose.yaml`): `db` → `api` (waits until Postgres is healthy, migrates the database on
-  start, `TZ=Europe/Warsaw`, `Ocr__Url=http://ocr:8000/`) → `ocr` (no published port). Locally the Aspire app host
-  starts the same three parts.
+  start, `TZ=Europe/Warsaw`, `ANTHROPIC_API_KEY` from a `.env` file next to the compose file). Locally the Aspire
+  app host starts the same two parts.
 - Tests: `tests/ExpenseExplorer.Api.Tests` runs the API in memory against PostgreSQL in a Testcontainers
   container; `tests/ExpenseExplorer.Domain.Tests` tests the domain alone.
 - Every .NET project takes its build settings from `Directory.Build.props` and its package versions from
@@ -81,9 +81,9 @@ AppHost ──► Api ──► Infrastructure ──► Application ──► D
   because it was first treated as sensitive data; dropping sign-in altogether is under consideration, since the
   app runs only on the local network (backlog issue).
 - **"Today"** for date rules is the server's local date; Docker Compose sets `TZ=Europe/Warsaw`.
-- **The 20 MB photo limit** must be equal in the OCR service and the API.
-- **Photo import works well only for receipts from Dino** at the moment. The OCR service's `http.server` and
-  RapidOCR/PaddleOCR were picked by Claude; the criterion was that it worked on the receipts the owner scanned.
+- **Photos are read by Claude** (`claude-opus-5-5`), which replaced the local OCR service that read only Dino
+  receipts well. Photos leave the home network; each one costs a few cents of the owner's Claude API credits
+  (the monthly credits of the Max plan). Without a key the app works, only importing photos is unavailable.
 - **`docker-compose.yaml` publishes port 5432 and keeps the database user and password in the file** — deliberate,
   the app runs on a home network.
 - **`postgres:16`**: the data already lives on the Pi; whether a newer major version would need a data migration
@@ -112,9 +112,9 @@ The previous version is kept on the [`main-2609-archive`](https://github.com/Fro
 ## Deployment
 
 The app runs on the home server with Docker Compose (`docker-compose.yaml`): PostgreSQL, the API, which also
-serves the frontend on port 8080, and the OCR service for receipt photos (reachable only by the API).
-Photos are read on the server; nothing leaves the home network. Without `Ocr__Url` the app works, only importing
-photos is unavailable.
+serves the frontend on port 8080. Receipt photos are sent to the Claude API: put the key in a `.env` file next to
+`docker-compose.yaml` (`ANTHROPIC_API_KEY=sk-ant-...`; the file is not committed). Without it the app works, only
+importing photos is unavailable.
 It is meant to sit behind a reverse proxy that terminates HTTPS (Caddy on the Pi); the API trusts its
 `X-Forwarded-Proto` and `X-Forwarded-For` headers.
 
@@ -154,7 +154,7 @@ Details: [src/ExpenseExplorer.Api/Auth/](src/ExpenseExplorer.Api/Auth/README.md)
 - **Browse Stores, Items, and Categories:** View stores, items and categories with their usage, and rename them.
 - **Reporting:** Category-wise expense reports for a given date range, monthly reports, and the history of budget periods.
 - **Budget:** Budget periods with funds, groups of categories, planned items and spending taken from receipts; a template for new periods.
-- **Export and Import:** Export a receipt to CSV; import a Biedronka e-receipt (JSON), an Allegro purchase e-mail, or a photo of a paper receipt (at the moment recognised well only for Dino receipts). After a photo the app shows whether the lines add up to the total printed on the receipt and which lines it could not read.
+- **Export and Import:** Export a receipt to CSV; import a receipt from JSON (the Biedronka e-receipt, optionally with the store and categories), an Allegro purchase e-mail, or a photo of a paper receipt read by Claude, which also picks the categories. After a photo the app shows whether the lines add up to the total printed on the receipt and which lines it could not read.
 - **Accounts:** Sign-in with three roles: reader, editor and admin.
 - **Logs:** A log panel for admins with the application's log entries of a day, filtered by level and text.
 - **Languages and theme:** Polish and English, light and dark theme (Polish and dark by default).
