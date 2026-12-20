@@ -32,30 +32,10 @@ jobs:
     - name: Test
       run: dotnet test --solution ExpenseExplorer.slnx --configuration Release --no-build
 
-  ocr-image:
-    runs-on: ubuntu-latest
-
-    steps:
-    - name: Checkout repo
-      uses: actions/checkout@v4
-
-    - name: Build the OCR image
-      run: docker build -t expense-explorer-ocr ocr
-
-    - name: Check that it starts and answers
-      run: |
-        docker run -d --name ocr -p 8000:8000 expense-explorer-ocr
-        for attempt in $(seq 1 30); do
-          curl -sf http://localhost:8000/health && exit 0
-          sleep 2
-        done
-        docker logs ocr
-        exit 1
-
   deploy-to-pi:
     # The Pi is updated only on demand: Actions > .NET > Run workflow on main.
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    needs: [build-and-test, ocr-image]
+    needs: [build-and-test]
     runs-on: self-hosted
 
     steps:
@@ -74,7 +54,7 @@ jobs:
         fi
 
     # --remove-orphans stops containers of services no longer in the compose file
-    # (the old "webapp" would otherwise keep port 8080).
+    # (the old "webapp" would otherwise keep port 8080, and the removed "ocr" would keep running).
     - name: Deploy with Docker Compose
       run: docker compose up -d --build --remove-orphans
 

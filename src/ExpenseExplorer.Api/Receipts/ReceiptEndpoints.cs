@@ -15,7 +15,8 @@ namespace ExpenseExplorer.Api.Receipts;
 internal static class ReceiptEndpoints
 {
     private const long MaxImportFileBytes = 1024 * 1024;
-    private const long MaxPhotoBytes = 20 * 1024 * 1024;
+    // Claude takes images up to 5 MB; the app scales a photo down well below that before sending it.
+    private const long MaxPhotoBytes = 5 * 1024 * 1024;
     private const long MaxEmailBytes = 7 * 1024 * 1024;
 
     public static RouteGroupBuilder MapReceipts(this RouteGroupBuilder api)
@@ -28,7 +29,7 @@ internal static class ReceiptEndpoints
         receipts.MapPost("/", CreateAsync).RequireAuthorization(Policies.CanEdit);
         receipts.MapPatch("/{receiptId:guid}", ChangeAsync).RequireAuthorization(Policies.CanEdit);
         receipts.MapDelete("/{receiptId:guid}", DeleteAsync).RequireAuthorization(Policies.CanEdit);
-        receipts.MapPost("/import/biedronka", ImportBiedronkaAsync)
+        receipts.MapPost("/import/json", ImportJsonAsync)
             .RequireAuthorization(Policies.CanEdit)
             .DisableAntiforgery(); // Requests carry a bearer token, which a forged cross-site form cannot add.
         receipts.MapPost("/import/photo", ImportPhotoAsync)
@@ -102,8 +103,11 @@ internal static class ReceiptEndpoints
         ReceiptRequestParser.ParseDuplicate(receiptId, request, clock.Today())
             .ToHttpAsync(command => ReceiptUseCases.DuplicateAsync(receipts, command, cancellationToken), Created);
 
-    /// <summary>Takes the JSON e-receipt as a multipart form file named "file".</summary>
-    private static async Task<IResult> ImportBiedronkaAsync(
+    /// <summary>
+    /// Takes a receipt in the JSON import format (the Biedronka app's e-receipt, optionally naming its store
+    /// and the lines' categories) as a multipart form file named "file".
+    /// </summary>
+    private static async Task<IResult> ImportJsonAsync(
         IFormFile file,
         IReceiptRepository receipts,
         INameHistory history,
@@ -118,7 +122,7 @@ internal static class ReceiptEndpoints
         using StreamReader reader = new(file.OpenReadStream(), Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
         string json = await reader.ReadToEndAsync(cancellationToken);
 
-        return await BiedronkaReceiptParser.Parse(json, clock.Today(), clock.LocalTimeZone)
+        return await JsonReceiptParser.Parse(json, clock.Today(), clock.LocalTimeZone)
             .ToHttpAsync(command => ReceiptUseCases.ImportAsync(receipts, history, command, cancellationToken), Created);
     }
 
@@ -145,41 +149,50 @@ internal static class ReceiptEndpoints
             .ToHttpAsync(command => ReceiptUseCases.ImportAsync(receipts, history, command, cancellationToken), Created);
     }
 
-    /// <summary>Takes a photo of a paper receipt as a multipart form file named "file".</summary>
+    /// <summary>
+    /// Takes a photo of a paper receipt as a multipart form file named "file". Claude reads it, picking
+    /// categories from those already in the app; the result is imported as a JSON receipt.
+    /// </summary>
     private static async Task<IResult> ImportPhotoAsync(
         IFormFile file,
-        IReceiptOcr ocr,
+        IReceiptPhotoReader reader,
+        IDictionaryQueries dictionaries,
         IReceiptRepository receipts,
         INameHistory history,
         TimeProvider clock,
-        ILogger<IReceiptOcr> logger,
+        ILogger<IReceiptPhotoReader> logger,
         CancellationToken cancellationToken)
     {
         if (file.Length > MaxPhotoBytes)
         {
-            return ErrorResults.From([new Error("Import.PhotoTooLarge", "The photo is larger than 20 MB.", Target: "file")]);
+            return ErrorResults.From([new Error("Import.PhotoTooLarge", "The photo is larger than 5 MB.", Target: "file")]);
         }
 
-        await using Stream photo = file.OpenReadStream();
-        Result<IReadOnlyList<OcrText>> read = await ocr.ReadAsync(photo, file.ContentType, cancellationToken);
+        using MemoryStream photo = new();
+        await file.CopyToAsync(photo, cancellationToken);
+        IReadOnlyList<string> categories = await dictionaries.CategoriesAsync(
+            new DictionaryQuery("", DictionaryQuery.MaxLimit),
+            cancellationToken);
+        Result<PhotoReading> read = await reader.ReadAsync(photo.ToArray(), file.ContentType, categories, cancellationToken);
 
+        DateOnly today = clock.Today();
         return await read
-            .Map(PrintedLines.Of)
-            .Bind(lines =>
+            .Bind(reading =>
             {
-                logger.LinesRead(lines.Count, lines);
-                return PaperReceiptParser.Parse(lines, clock.Today());
+                (string json, bool dateFound) = PhotoReceiptJson.Write(reading, today);
+                logger.ReceiptRead(json);
+                return PhotoReceiptJson.Parse(json, reading, dateFound, today, clock.LocalTimeZone);
             })
             .ToHttpAsync(
-                async paper => (await ReceiptUseCases.ImportAsync(receipts, history, paper.Receipt, cancellationToken))
-                    .Map(receipt => (Receipt: receipt, Paper: paper)),
+                async photoReceipt => (await ReceiptUseCases.ImportAsync(receipts, history, photoReceipt.Receipt, cancellationToken))
+                    .Map(receipt => (Receipt: receipt, Photo: photoReceipt)),
                 imported => Results.Created(
                     $"{Routing.ApiPrefix}/receipts/{imported.Receipt.Id.Value}",
                     new PhotoImportResponse(
                         ReceiptResponses.From(imported.Receipt),
-                        imported.Paper.PrintedTotal,
-                        imported.Paper.PurchaseDateFound,
-                        imported.Paper.SkippedLines)));
+                        imported.Photo.PrintedTotal,
+                        imported.Photo.PurchaseDateFound,
+                        imported.Photo.SkippedLines)));
     }
 
     private static Task<IResult> AddItemAsync(

@@ -10,15 +10,16 @@ namespace ExpenseExplorer.Api.Tests;
 
 public class ImportApiTests(ApiFixture api)
 {
-    private const string Import = "/api/v1/receipts/import/biedronka";
+    private const string Import = "/api/v1/receipts/import/json";
 
     /// <summary>
-    /// Milk with a 1.00 discount, bread with the VAT letter after its name, cheese by weight with
-    /// a 10% discount, and a 2.00 voucher for the whole receipt.
+    /// A file from the Biedronka app, which names no store but carries the company's tax number: milk with
+    /// a 1.00 discount, bread with the VAT letter after its name, cheese by weight with a 10% discount,
+    /// and a 2.00 voucher for the whole receipt.
     /// </summary>
     private const string Receipt = """
         {
-          "header": [ { "headerData": { "date": "2026-09-28T22:30:00.000Z" } } ],
+          "header": [ { "headerData": { "tin": "7791011327", "date": "2026-09-28T22:30:00.000Z" } } ],
           "body": [
             { "sellLine": { "name": "Mleko  2%", "vatId": "C", "quantity": "2", "price": 349 } },
             { "discountLine": { "isDiscount": true, "isPercent": false, "value": 100 } },
@@ -82,6 +83,7 @@ public class ImportApiTests(ApiFixture api)
     {
         HttpResponseMessage response = await Upload(api.Editor, """
             {
+              "store": "Biedronka",
               "header": [ { "headerData": { "date": "2026-09-28T10:00:00Z" } } ],
               "body": [
                 { "sellLine": { "name": "Woda A", "vatId": "A", "quantity": "1", "price": 300, "total": 300 } },
@@ -96,11 +98,36 @@ public class ImportApiTests(ApiFixture api)
         Assert.Equal(3.00m, receipt.Total);
     }
 
+    [Fact]
+    public async Task Store_categories_and_descriptions_named_in_the_file_are_used()
+    {
+        HttpResponseMessage response = await Upload(api.Editor, """
+            {
+              "store": "Castorama",
+              "header": [ { "headerData": { "date": "2026-09-19" } } ],
+              "body": [
+                { "sellLine": { "name": "Jodła kaukaska cięta", "quantity": "1", "price": 7498, "total": 7498, "category": "Dom", "description": "Na święta" } },
+                { "sellLine": { "name": "Taśma malarska", "quantity": "2", "price": 999 } }
+              ]
+            }
+            """);
+        ReceiptResponse receipt = await response.Read<ReceiptResponse>();
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal("Castorama", receipt.Store);
+        Assert.Equal(new DateOnly(2026, 9, 19), receipt.PurchaseDate);
+        Assert.Equal(
+            [("Jodła kaukaska cięta", "Dom", "Na święta"), ("Taśma malarska", JsonReceiptParser.DefaultCategory, null)],
+            receipt.Items.Select(item => (item.Item, item.Category, item.Description)));
+        Assert.Equal(94.96m, receipt.Total);
+    }
+
     [Theory]
     [InlineData("", "Import.EmptyFile")]
     [InlineData("{ not json", "Import.InvalidJson")]
     [InlineData("""{ "body": [] }""", "Import.MissingDate")]
     [InlineData("""{ "header": [ { "headerData": { "date": "2026-09-28T10:00:00Z" } } ], "body": [] }""", "Import.NoItems")]
+    [InlineData("""{ "header": [ { "headerData": { "date": "2026-09-28T10:00:00Z" } } ], "body": [ { "sellLine": { "name": "X", "quantity": "1", "price": 100 } } ] }""", "Import.MissingStore")]
     [InlineData("""{ "header": [ { "headerData": { "date": "2026-09-28T10:00:00Z" } } ], "body": [ { "sellLine": { "name": "X", "quantity": "1", "price": 100, "isStorno": true } } ] }""", "Import.Storno")]
     [InlineData("""{ "header": [ { "headerData": { "date": "2026-09-28T10:00:00Z" } } ], "body": [ { "discountLine": { "value": 100 } } ] }""", "Import.DiscountWithoutItem")]
     [InlineData("""{ "header": [ { "headerData": { "date": "2026-09-28T10:00:00Z" } } ], "body": [ { "sellLine": { "name": "X", "quantity": "abc", "price": 100 } } ] }""", "Import.InvalidQuantity")]
@@ -125,7 +152,7 @@ public class ImportApiTests(ApiFixture api)
     [Fact]
     public void Purchase_date_is_the_local_date_of_the_purchase()
     {
-        Result<ImportReceipt> result = BiedronkaReceiptParser.Parse(
+        Result<ImportReceipt> result = JsonReceiptParser.Parse(
             Receipt,
             ApiFixture.Today,
             TimeZoneInfo.FindSystemTimeZoneById("Europe/Warsaw"));

@@ -30,7 +30,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownProxies.Clear();
 });
 builder.AddAuth();
-builder.AddReceiptOcr();
+builder.AddReceiptPhotoReader();
 builder.AddLogFiles();
 builder.Services.AddInfrastructure(
     builder.Configuration.GetConnectionString(InfrastructureSetup.ConnectionStringName)

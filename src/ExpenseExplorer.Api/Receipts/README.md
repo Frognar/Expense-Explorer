@@ -10,7 +10,7 @@ lines, imports) and the parser from receipt requests to commands. The import par
 ## Contents
 - `ReceiptEndpoints.cs` — maps the receipt routes, file size limits and the three import endpoints.
 - `ReceiptRequestParser.cs` — pure functions from raw requests to commands; every problem is reported at once, tagged with its field.
-- [Import/](Import/README.md) — Biedronka, Allegro and photo import parsers and the proportional split.
+- [Import/](Import/README.md) — the JSON import format with its parser and writer, the Allegro e-mail and photo (Claude) imports, and the proportional split.
 
 ## Public API
 `CanRead`:
@@ -22,8 +22,8 @@ lines, imports) and the parser from receipt requests to commands. The import par
   `DELETE /{id}` → 204; `POST /{id}/duplicate` (`DuplicateReceiptRequest`) → 201.
 - `POST /{id}/items` (`ReceiptItemRequest`) → 201 `ReceiptItemResponse`; `PUT /{id}/items/{itemId}` → 200;
   `DELETE /{id}/items/{itemId}` → 204.
-- `POST /import/biedronka` (JSON, ≤ 1 MB), `POST /import/allegro` (raw e-mail, ≤ 7 MB),
-  `POST /import/photo` (image, ≤ 20 MB) — multipart form file named `file`; 201 `ReceiptResponse`
+- `POST /import/json` (JSON, ≤ 1 MB), `POST /import/allegro` (raw e-mail, ≤ 7 MB),
+  `POST /import/photo` (image, ≤ 5 MB) — multipart form file named `file`; 201 `ReceiptResponse`
   (`PhotoImportResponse` for a photo).
 
 ## Dependencies and flows
@@ -39,7 +39,7 @@ use case → `ReceiptResponses.From` → HTTP result.
 - Antiforgery is disabled on the import endpoints: requests carry a bearer token, which a forged cross-site
   form cannot add.
 - Size limits: `Import.FileTooLarge` (1 MB), `Import.EmailTooLarge` (7 MB, attachments make e-mails large),
-  `Import.PhotoTooLarge` (20 MB). `MaxPhotoBytes` must stay equal to the OCR service's limit.
+  `Import.PhotoTooLarge` (5 MB, the Claude API's limit for one image).
 - A missing receipt gives 404 `Receipt.NotFound`; a missing line 404 `Receipt.ItemNotFound`.
 - A missing discount is 0; a blank description means none. A purchase date in the future is rejected.
 - Field targets in errors: `store`, `purchaseDate`, `item`, `category`, `quantity`, `amount`, `discount`,

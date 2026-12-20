@@ -14,7 +14,7 @@ Authentication (adding the token) is done by the handler in [../Auth](../Auth/RE
 - `QueryReader.cs` — reads values written by `QueryString`; anything unreadable counts as missing.
 
 ## Public API
-- `ExpenseApi` — receipts (list, get, create, change, delete, duplicate, lines, CSV export, Biedronka /
+- `ExpenseApi` — receipts (list, get, create, change, delete, duplicate, lines, CSV export, JSON /
   Allegro / photo import), receipt items, reports, logs, suggestions, name usage and rename, budget
   (periods, history, current or given period, funds, planned items, groups, category assignments, template).
   `ExpenseApi.PathOf(Suggestions)` gives `stores`, `items` or `categories`.

@@ -15,6 +15,7 @@ namespace ExpenseExplorer.Api.Receipts.Import.Allegro;
 /// the seller and the amount paid. When the amount paid is more than the products (delivery), the
 /// rest becomes a "Dostawa" line; when it is less (a coupon), the difference is spread over the
 /// products as a discount. A cart from several sellers becomes one receipt, since it was one payment.
+/// The receipt is written as JSON (<see cref="ReceiptJson"/>) and saved like an imported JSON file.
 /// </summary>
 internal static partial class AllegroOrderParser
 {
@@ -24,11 +25,15 @@ internal static partial class AllegroOrderParser
 
     private static readonly CultureInfo Polish = new("pl-PL");
 
-    public static Result<ImportReceipt> Parse(string email, DateOnly today, TimeZoneInfo timeZone)
+    public static Result<ImportReceipt> Parse(string email, DateOnly today, TimeZoneInfo timeZone) =>
+        ToJson(email, timeZone).Bind(json => JsonReceiptParser.Parse(json, today, timeZone));
+
+    /// <summary>The order as a receipt in the JSON import format.</summary>
+    public static Result<string> ToJson(string email, TimeZoneInfo timeZone)
     {
         if (string.IsNullOrWhiteSpace(email))
         {
-            return Fail<ImportReceipt>("Import.EmptyFile", "The e-mail is empty.");
+            return Fail<string>("Import.EmptyFile", "The e-mail is empty.");
         }
 
         EmailMessage message = EmailMessage.Read(email);
@@ -40,21 +45,23 @@ internal static partial class AllegroOrderParser
 
         if (orders.Count == 0)
         {
-            return Fail<ImportReceipt>("Import.NotAllegroOrder", "The e-mail has no Allegro order in it.");
+            return Fail<string>("Import.NotAllegroOrder", "The e-mail has no Allegro order in it.");
         }
 
         return ResultCombine.Combine(
-            StoreName.Create(Store),
-            PurchaseDateOf(orders, message.SentAt, timeZone).Bind(date => PurchaseDate.Create(date, today).ForTarget("file")),
+            PurchaseDateOf(orders, message.SentAt, timeZone),
             ResultCombine.Sequence(orders.Select(LinesOf))
                 .Bind(lines => lines.SelectMany(line => line).ToList() is { Count: > 0 } all
                     ? Result.Success<IReadOnlyList<Line>>(all)
-                    : Fail<IReadOnlyList<Line>>("Import.NoItems", "The order has no products."))
-                .Bind(ToPurchases),
-            (store, date, purchases) => new ImportReceipt(store, date, purchases));
+                    : Fail<IReadOnlyList<Line>>("Import.NoItems", "The order has no products.")),
+            (date, lines) => ReceiptJson.Write(
+                Store,
+                date,
+                lines.Select(line => new ReceiptJsonLine(
+                    line.Name, line.Quantity, line.UnitPrice, line.Amount, line.Discount, DefaultCategory, line.Seller))));
     }
 
-    private sealed record Line(string Name, decimal Quantity, decimal Amount, decimal Discount, string? Seller);
+    private sealed record Line(string Name, decimal Quantity, decimal UnitPrice, decimal Amount, decimal Discount, string? Seller);
 
     /// <summary>Every schema.org Order in the JSON-LD scripts of the page; a script that is not JSON is skipped.</summary>
     private static IEnumerable<JsonElement> OrdersIn(string html)
@@ -135,6 +142,7 @@ internal static partial class AllegroOrderParser
             .Map(parts => new Line(
                 Shorten(name, ItemName.MaxLength),
                 parts.quantity,
+                parts.price,
                 decimal.Round(parts.price * parts.quantity, Money.MaxDecimalPlaces, MidpointRounding.AwayFromZero),
                 0m,
                 seller));
@@ -146,7 +154,7 @@ internal static partial class AllegroOrderParser
         decimal products = lines.Sum(line => line.Amount);
         if (paid > products)
         {
-            return Result.Success<IReadOnlyList<Line>>([.. lines, new Line(DeliveryItem, 1m, paid - products, 0m, seller)]);
+            return Result.Success<IReadOnlyList<Line>>([.. lines, new Line(DeliveryItem, 1m, paid - products, paid - products, 0m, seller)]);
         }
 
         if (paid < products)
@@ -157,22 +165,6 @@ internal static partial class AllegroOrderParser
 
         return Result.Success(lines);
     }
-
-    private static Result<IReadOnlyList<Purchase>> ToPurchases(IReadOnlyList<Line> lines) =>
-        ResultCombine.Sequence(lines.Select(ToPurchase)).ForTarget("file");
-
-    private static Result<Purchase> ToPurchase(Line line) =>
-        ResultCombine.Combine(
-            ItemName.Create(line.Name),
-            CategoryName.Create(DefaultCategory),
-            Domain.Receipts.Quantity.Create(line.Quantity)
-                .Bind(quantity => ResultCombine.Combine(
-                    Money.Create(line.Amount),
-                    Money.Create(line.Discount),
-                    (amount, discount) => (amount, discount))
-                    .Bind(money => LinePrice.Create(quantity, money.amount, money.discount))),
-            Description.CreateOptional(line.Seller is null ? null : Shorten(line.Seller, Description.MaxLength)),
-            (item, category, price, seller) => new Purchase(item, category, price, seller));
 
     private static Result<decimal> QuantityOf(JsonElement offer)
     {

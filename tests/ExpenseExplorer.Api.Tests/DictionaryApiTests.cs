@@ -150,14 +150,14 @@ public class DictionaryApiTests(ApiFixture api)
         string lines = string.Join(
             ",",
             items.Select(item => $$"""{ "sellLine": { "name": "{{item}}", "quantity": "1", "price": 500 } }"""));
-        string json = $$"""{ "header": [ { "headerData": { "date": "2026-09-28T10:00:00Z" } } ], "body": [ {{lines}} ] }""";
+        string json = $$"""{ "store": "Biedronka", "header": [ { "headerData": { "date": "2026-09-28T10:00:00Z" } } ], "body": [ {{lines}} ] }""";
 
         using MultipartFormDataContent form = new();
         using ByteArrayContent file = new(Encoding.UTF8.GetBytes(json));
         file.Headers.ContentType = new MediaTypeHeaderValue("application/json");
         form.Add(file, "file", "paragon.json");
         HttpResponseMessage response = await api.Editor.PostAsync(
-            new Uri("/api/v1/receipts/import/biedronka", UriKind.Relative), form, TestContext.Current.CancellationToken);
+            new Uri("/api/v1/receipts/import/json", UriKind.Relative), form, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return await response.Read<ReceiptResponse>();
     }

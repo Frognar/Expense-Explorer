@@ -1,0 +1,136 @@
+{
+  "store": "Auchan",
+  "purchaseDate": "2026-09-19",
+  "lines": [
+    {
+      "name": "Pojazd zdalnie sterowany",
+      "category": "Zabawki",
+      "quantity": 1,
+      "unitPrice": 79.99,
+      "amount": 79.99,
+      "discount": 24.0
+    },
+    {
+      "name": "Mąka pełnoziarnista",
+      "category": "Spożywcze",
+      "quantity": 2,
+      "unitPrice": 3.84,
+      "amount": 7.68,
+      "discount": 0
+    },
+    {
+      "name": "Deser Monte czekoladowy",
+      "category": "Spożywcze",
+      "quantity": 1,
+      "unitPrice": 8.99,
+      "amount": 8.99,
+      "discount": 0
+    },
+    {
+      "name": "Jaja z wolnego wybiegu",
+      "category": "Spożywcze",
+      "quantity": 1,
+      "unitPrice": 10.99,
+      "amount": 10.99,
+      "discount": 0
+    },
+    {
+      "name": "Pączki z nadzieniem",
+      "category": "Spożywcze",
+      "quantity": 3,
+      "unitPrice": 2.99,
+      "amount": 8.97,
+      "discount": 0
+    },
+    {
+      "name": "Budyń czekoladowy",
+      "category": "Spożywcze",
+      "quantity": 2,
+      "unitPrice": 1.59,
+      "amount": 3.18,
+      "discount": 0
+    },
+    {
+      "name": "Budyń waniliowy",
+      "category": "Spożywcze",
+      "quantity": 2,
+      "unitPrice": 1.59,
+      "amount": 3.18,
+      "discount": 0
+    },
+    {
+      "name": "Karp Patros",
+      "category": "Spożywcze",
+      "quantity": 1.388,
+      "unitPrice": 22.9,
+      "amount": 31.79,
+      "discount": 0
+    },
+    {
+      "name": "Parówki z szynki",
+      "category": "Spożywcze",
+      "quantity": 1,
+      "unitPrice": 13.51,
+      "amount": 13.51,
+      "discount": 0
+    },
+    {
+      "name": "Salami w plastrach",
+      "category": "Spożywcze",
+      "quantity": 1,
+      "unitPrice": 7.27,
+      "amount": 7.27,
+      "discount": 0
+    },
+    {
+      "name": "Kiełbasa krakowska",
+      "category": "Spożywcze",
+      "quantity": 1,
+      "unitPrice": 7.99,
+      "amount": 7.99,
+      "discount": 0
+    },
+    {
+      "name": "Krem czekoladowy",
+      "category": "Spożywcze",
+      "quantity": 1,
+      "unitPrice": 26.99,
+      "amount": 26.99,
+      "discount": 0
+    },
+    {
+      "name": "Hummus naturalny",
+      "category": "Spożywcze",
+      "quantity": 1,
+      "unitPrice": 11.63,
+      "amount": 11.63,
+      "discount": 0
+    },
+    {
+      "name": "Kiełbasa krakowska",
+      "category": "Spożywcze",
+      "quantity": 1,
+      "unitPrice": 7.49,
+      "amount": 7.49,
+      "discount": 0
+    },
+    {
+      "name": "Miód wielokwiatowy",
+      "category": "Spożywcze",
+      "quantity": 1,
+      "unitPrice": 31.49,
+      "amount": 31.49,
+      "discount": 0
+    },
+    {
+      "name": "Chipsy Lay's Max",
+      "category": "Słodycze i przekąski",
+      "quantity": 4,
+      "unitPrice": 8.99,
+      "amount": 35.96,
+      "discount": 0
+    }
+  ],
+  "printedTotal": 273.1,
+  "unreadableLines": []
+}

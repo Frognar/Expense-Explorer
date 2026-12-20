@@ -30,12 +30,14 @@ domain model alone belong in [ExpenseExplorer.Domain.Tests](../ExpenseExplorer.D
 - `ExportApiTests.cs` — CSV export of a receipt.
 - `BudgetApiTests.cs` — budget template, periods, funds, planned expenses, history, editor-only access;
   also defines the `ResponseChain.Then<T>()` helper.
-- `ImportApiTests.cs` — Biedronka e-receipt import: discounts, voucher split, bottle deposit (paid and
-  returned), local purchase date, file errors, refusal for a reader.
+- `ImportApiTests.cs` — JSON import: a Biedronka e-receipt (store recognised by the tax number, discounts,
+  voucher split, bottle deposit paid and returned, local purchase date), a file naming its store, categories and
+  descriptions, file errors including a missing store, refusal for a reader.
 - `AllegroImportApiTests.cs` — Allegro e-mail import: quantities, delivery line, coupon as discount, several
   sellers, date fallback, refusal of e-mails without an order.
-- `PhotoImportApiTests.cs` — photo import and the OCR text parser (Dino receipt, tilted photos, wrapped
-  names, skipped lines, dates, store name); also defines `UploadedOcrResponse`.
+- `PhotoImportApiTests.cs` — photo import from what Claude read (Auchan receipt with categories and a discount,
+  a date after today, unreadable lines, a missing store, no lines) and how a reading is written as JSON; also
+  defines `UploadedPhotoReading`.
 - `ImportHintsTests.cs` — unit tests of `ImportHints.Apply` (renamed names and known categories).
 - `LegacyDatabaseTests.cs` — the first start on a database created by the previous version copies its data
   and keeps the old tables.
@@ -78,14 +80,14 @@ HttpClient editor = app.CreateClient().WithAccessToken(await app.SignInAsync(Use
 ## Dependencies and flows
 - Depends on `src/ExpenseExplorer.Api` (and through it on Application, Contracts, Domain, Infrastructure).
   `ExpenseExplorer.Api` and `ExpenseExplorer.Infrastructure` declare `InternalsVisibleTo` for this project,
-  so tests can use internal types such as `IReceiptOcr`, `OcrResponse` and the import parsers.
+  so tests can use internal types such as `IReceiptPhotoReader`, `PhotoReading` and the import parsers.
 - Needs Docker: `ApiFixture.InitializeAsync` starts a `postgres:16` container once per test run, creates the
   `api_tests` database, starts the shared `ApiFactory` and signs in one user per role.
 - `ApiFactory.ConfigureWebHost` sets `ConnectionStrings:expense-explorer`, `Auth:SigningKeyPath` (a temporary
   key file), `Logs:Directory` (a temporary directory) and `Auth:SignInAttemptsPerMinute`, and replaces two
   services: `TimeProvider` with a fixed clock (noon UTC of `ApiFixture.Today`, local time zone UTC) and
-  `IReceiptOcr` with `UploadedOcrResponse`, which treats the uploaded file as the OCR service's JSON answer.
-  No OCR service is called.
+  `IReceiptPhotoReader` with `UploadedPhotoReading`, which treats the uploaded file as what Claude read
+  (`PhotoReading` as JSON). The Claude API is never called.
 - On dispose, `ApiFactory` deletes its signing key file and log directory.
 
 ## Decisions, invariants, pitfalls

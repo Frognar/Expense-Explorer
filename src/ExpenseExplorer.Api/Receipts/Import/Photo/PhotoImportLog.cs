@@ -2,10 +2,14 @@ namespace ExpenseExplorer.Api.Receipts.Import.Photo;
 
 internal static partial class PhotoImportLog
 {
-    /// <summary>The lines as read help to see why a receipt was imported wrong.</summary>
-    [LoggerMessage(Level = LogLevel.Information, Message = "Read {LineCount} lines from a receipt photo: {Lines}")]
-    public static partial void LinesRead(this ILogger logger, int lineCount, IReadOnlyList<string> lines);
+    /// <summary>Tokens show what a photo cost; the stop reason shows why one was not read.</summary>
+    [LoggerMessage(Level = LogLevel.Information, Message = "Claude ({Model}) read a receipt photo: {InputTokens} input and {OutputTokens} output tokens, stop reason {StopReason}")]
+    public static partial void PhotoRead(this ILogger logger, string model, long inputTokens, long outputTokens, string? stopReason);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "The OCR service could not read the photo")]
-    public static partial void OcrFailed(this ILogger logger, Exception exception);
+    /// <summary>The receipt as written for the import helps to see why it was imported wrong.</summary>
+    [LoggerMessage(Level = LogLevel.Information, Message = "Receipt read from a photo: {Json}")]
+    public static partial void ReceiptRead(this ILogger logger, string json);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Claude could not read the photo")]
+    public static partial void ClaudeFailed(this ILogger logger, Exception exception);
 }
